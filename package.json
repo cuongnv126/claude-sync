@@ -276,7 +276,7 @@
 		"package": "node scripts/build-vsix.cjs",
 		"install:debug": "node scripts/install-debug.cjs",
 		"install:vsix": "node scripts/install-extension.cjs",
-		"vscode:prepublish": "tsc --noEmit -p ./ && node scripts/build-media.cjs && node scripts/bundle-release.cjs"
+		"vscode:prepublish": "echo 'skip — packaging from pre-built dist'"
 	},
 	"dependencies": {
 		"adm-zip": "^0.5.10",
