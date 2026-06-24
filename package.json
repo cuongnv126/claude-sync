@@ -1,0 +1,304 @@
+{
+	"name": "claude-code-sync",
+	"displayName": "Claude Sync — Memory, Skills, Sessions across Machines",
+	"description": "Sync Claude Code working state (memory, plans, skills, settings, sessions) across machines via Google Drive.",
+	"version": "0.1.10",
+	"publisher": "ClaudeTools",
+	"license": "MIT",
+	"icon": "media/icon.png",
+	"galleryBanner": {
+		"color": "#1e1e1e",
+		"theme": "dark"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/cuongnv126/claude-sync.git"
+	},
+	"homepage": "https://github.com/cuongnv126/claude-sync#readme",
+	"bugs": {
+		"url": "https://github.com/cuongnv126/claude-sync/issues"
+	},
+	"keywords": [
+		"claude",
+		"claude-code",
+		"sync",
+		"google-drive",
+		"memory",
+		"anthropic",
+		"skills",
+		"plans",
+		"settings",
+		"backup",
+		"mirror"
+	],
+	"engines": {
+		"vscode": "^1.85.0",
+		"node": ">=18"
+	},
+	"categories": [
+		"Other",
+		"SCM Providers"
+	],
+	"activationEvents": [
+		"onStartupFinished"
+	],
+	"main": "./dist/extension.js",
+	"contributes": {
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "claudeSync",
+					"title": "Claude Sync",
+					"icon": "media/claude-sync.svg"
+				}
+			]
+		},
+		"views": {
+			"claudeSync": [
+				{
+					"type": "webview",
+					"id": "claudeSync.panel",
+					"name": "Claude Sync",
+					"contextualTitle": "Claude Sync"
+				}
+			]
+		},
+		"menus": {
+			"view/title": [
+				{
+					"command": "claudeSync.syncNow",
+					"when": "view == claudeSync.panel",
+					"group": "navigation@1"
+				},
+				{
+					"command": "claudeSync.refreshPanel",
+					"when": "view == claudeSync.panel",
+					"group": "navigation@2"
+				},
+				{
+					"command": "claudeSync.viewStatus",
+					"when": "view == claudeSync.panel",
+					"group": "navigation@3"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "claudeSync.setScope",
+					"when": "false"
+				},
+				{
+					"command": "claudeSync.refreshPanel",
+					"when": "false"
+				},
+				{
+					"command": "claudeSync.completeOnboarding",
+					"when": "false"
+				},
+				{
+					"command": "claudeSync.openConflictsTab",
+					"when": "false"
+				}
+			]
+		},
+		"commands": [
+			{
+				"command": "claudeSync.signIn",
+				"title": "Claude Sync: Sign in to Google Drive"
+			},
+			{
+				"command": "claudeSync.signOut",
+				"title": "Claude Sync: Sign out"
+			},
+			{
+				"command": "claudeSync.syncNow",
+				"title": "Claude Sync: Sync now",
+				"icon": "$(sync)"
+			},
+			{
+				"command": "claudeSync.syncSelectedProjects",
+				"title": "Claude Sync: Sync selected projects…"
+			},
+			{
+				"command": "claudeSync.pickRemote",
+				"title": "Claude Sync: Pick git remote for sync"
+			},
+			{
+				"command": "claudeSync.resolveConflicts",
+				"title": "Claude Sync: Resolve conflicts"
+			},
+			{
+				"command": "claudeSync.viewStatus",
+				"title": "Claude Sync: View status / logs",
+				"icon": "$(output)"
+			},
+			{
+				"command": "claudeSync.exportDiagnostics",
+				"title": "Claude Sync: Export diagnostics (state + activity + recent logs)"
+			},
+			{
+				"command": "claudeSync.openDriveFolder",
+				"title": "Claude Sync: Open Drive folder in browser"
+			},
+			{
+				"command": "claudeSync.rebuildSyncState",
+				"title": "Claude Sync: Rebuild sync state from Drive"
+			},
+			{
+				"command": "claudeSync.refreshPanel",
+				"title": "Claude Sync: Refresh panel",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "claudeSync.openSettings",
+				"title": "Claude Sync: Open settings"
+			},
+			{
+				"command": "claudeSync.toggleEnabled",
+				"title": "Claude Sync: Toggle auto-sync on / off"
+			},
+			{
+				"command": "claudeSync.setScope",
+				"title": "Claude Sync: Set scope toggle (internal)"
+			},
+			{
+				"command": "claudeSync.switchAccount",
+				"title": "Claude Sync: Switch Google account"
+			},
+			{
+				"command": "claudeSync.completeOnboarding",
+				"title": "Claude Sync: Mark onboarding complete"
+			},
+			{
+				"command": "claudeSync.openConflictsTab",
+				"title": "Claude Sync: Open conflicts editor",
+				"icon": "$(merge)"
+			},
+			{
+				"command": "claudeSync.cleanup",
+				"title": "Claude Sync: Delete local cache + state (before uninstall)"
+			}
+		],
+		"configuration": {
+			"title": "Claude Sync",
+			"properties": {
+				"claudeSync.enabled": {
+					"type": "boolean",
+					"default": true,
+					"description": "Turn background sync on or off. When off, files only sync when you click “Sync now” manually."
+				},
+				"claudeSync.oauth.useBuiltin": {
+					"type": "boolean",
+					"default": true,
+					"order": 1,
+					"description": "Use the bundled Google OAuth client (zero-setup). Turn off to use your own client from Google Cloud Console instead — see the two fields below."
+				},
+				"claudeSync.oauth.clientId": {
+					"type": "string",
+					"default": "",
+					"order": 2,
+					"description": "(Only used when “Use built-in” is off.) Your OAuth Desktop client ID from console.cloud.google.com."
+				},
+				"claudeSync.oauth.clientSecret": {
+					"type": "string",
+					"default": "",
+					"order": 3,
+					"description": "(Only used when “Use built-in” is off.) The client secret paired with the ID above."
+				},
+				"claudeSync.pullIntervalSec": {
+					"type": "number",
+					"default": 45,
+					"minimum": 15,
+					"description": "How often (in seconds) to check Google Drive for changes from other machines."
+				},
+				"claudeSync.scope.memory": {
+					"type": "boolean",
+					"default": true,
+					"description": "Sync per-project memory files (Claude’s notes about each repo). Keyed by the project’s git remote URL so the same repo lines up across machines."
+				},
+				"claudeSync.scope.plans": {
+					"type": "boolean",
+					"default": true,
+					"description": "Sync your global Plans (~/.claude/plans/*.md) so plan drafts move between machines."
+				},
+				"claudeSync.scope.skills": {
+					"type": "boolean",
+					"default": true,
+					"description": "Sync your global Skills folder (~/.claude/skills/**) so custom skills are available everywhere."
+				},
+				"claudeSync.scope.claudeMd": {
+					"type": "boolean",
+					"default": true,
+					"description": "Sync your global ~/.claude/CLAUDE.md instructions file."
+				},
+				"claudeSync.scope.settings": {
+					"type": "boolean",
+					"default": false,
+					"description": "Off by default. Turn on to sync your ~/.claude/settings.json across machines. Paths in the file are rewritten with a $HOME placeholder so they survive moving between macOS / Linux / Windows."
+				},
+				"claudeSync.scope.sessions": {
+					"type": "boolean",
+					"default": true,
+					"description": "Back up per-project Claude session transcripts to Drive as a zipped snapshot. Uploads only after the session has been idle for a few minutes to avoid mid-stream uploads."
+				},
+				"claudeSync.scope.fileHistory": {
+					"type": "boolean",
+					"default": false,
+					"description": "(Experimental) Sync ~/.claude/file-history/ as a zipped snapshot."
+				},
+				"claudeSync.coldLane.idleMinutes": {
+					"type": "number",
+					"default": 5,
+					"minimum": 1,
+					"description": "Minutes a Claude session must sit idle before its transcript is backed up to Drive. Lower = more frequent uploads, higher = less Drive traffic."
+				},
+				"claudeSync.fallback.useWorkspaceFolderName": {
+					"type": "boolean",
+					"default": false,
+					"description": "When a workspace has no git remote, fall back to syncing under the workspace folder’s name. Convenient but NOT portable — the same folder on another machine must have the exact same name to match."
+				},
+				"claudeSync.debug": {
+					"type": "boolean",
+					"default": false,
+					"description": "Write verbose diagnostic logs to the “Claude Sync” Output channel. Useful when reporting bugs."
+				}
+			}
+		}
+	},
+	"scripts": {
+		"build": "node scripts/build-media.cjs && node esbuild.config.mjs",
+		"watch": "node esbuild.config.mjs --watch",
+		"build:media": "node scripts/build-media.cjs",
+		"watch:media": "node scripts/build-media.cjs --watch",
+		"typecheck": "tsc --noEmit",
+		"test": "node scripts/run-tests.cjs",
+		"lint": "eslint src --ext .ts",
+		"bundle:release": "node scripts/build-media.cjs && node scripts/bundle-release.cjs",
+		"package": "node scripts/build-vsix.cjs",
+		"install:debug": "node scripts/install-debug.cjs",
+		"install:vsix": "node scripts/install-extension.cjs",
+		"vscode:prepublish": "echo 'skip — packaging from pre-built dist'"
+	},
+	"dependencies": {
+		"adm-zip": "^0.5.10",
+		"chokidar": "^3.6.0",
+		"node-diff3": "^3.1.2",
+		"prompts": "^2.4.2"
+	},
+	"devDependencies": {
+		"@types/adm-zip": "^0.5.5",
+		"@types/node": "^20.11.0",
+		"@types/prompts": "^2.4.9",
+		"@types/vscode": "^1.85.0",
+		"@typescript-eslint/eslint-plugin": "^7.0.0",
+		"@typescript-eslint/parser": "^7.0.0",
+		"@vscode/vsce": "^2.24.0",
+		"esbuild": "^0.20.0",
+		"eslint": "^8.57.0",
+		"typescript": "^5.4.0"
+	},
+	"__metadata": {
+		"installedTimestamp": 1781847243992,
+		"targetPlatform": "undefined",
+		"size": 493167
+	}
+}
